@@ -1,0 +1,30 @@
+name: Segurança
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    - cron: '25 9 * * 2'
+permissions:
+  contents: read
+jobs:
+  verificar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci --ignore-scripts
+      - run: python -m pip install -r dev.txt
+      - run: python -m pip check
+      - run: python -m pytest -q
+      - run: pipx run --spec bandit==1.9.4 bandit main.py
+      - run: pipx run --spec pip-audit==2.10.1 pip-audit -r dev.txt
+      - run: npm audit

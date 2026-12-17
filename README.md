@@ -13,6 +13,7 @@ O conteúdo ainda precisa de revisão com pessoas neurodivergentes. Não substit
 ## Executar com Python 3.12 em um ambiente virtual
 
 ```sh
+npm ci --ignore-scripts
 python -m pip install -r dev.txt
 python -m pytest -q
 python -m uvicorn main:app --no-access-log
@@ -35,8 +36,18 @@ python -c "from main import demonstracao, Path; Path('guia.html').write_text(dem
 
 ## Hospedagem
 
-Instale com pip install -r requirements.txt e inicie com
-`uvicorn main:app --host 0.0.0.0 --port $PORT --no-access-log`.
-Verifique a saúde em /v1/categorias.
+Use Python 3.12 e Node 22 com npm para instalar o Swagger localmente.
 
-O app não exige cadastro, não grava histórico e não usa rastreadores. Use apenas identificadores do catálogo nas URLs. A hospedagem pode registrar IP e rota. Antes de publicar, revise retenção e acesso a esses registros. A interface Swagger padrão carrega recursos externos de cdn.jsdelivr.net e fastapi.tiangolo.com. A página principal e o guia independente dispensam esses recursos.
+```sh
+npm ci --ignore-scripts && python -m pip install -r requirements.txt
+uvicorn main:app --host 0.0.0.0 --port $PORT --no-access-log --no-server-header --limit-concurrency 64
+```
+
+Verifique a saúde em /v1/categorias. Mantenha node_modules disponível no servidor.
+O limite compartilhado por processo admite picos de 120 requisições e repõe 60 por segundo. Em caso de HTTP 429, aguarde o intervalo indicado por Retry-After. A saturação pode afetar todos os usuários. Reavalie os limites e a proteção na borda conforme o tráfego.
+
+## Privacidade e segurança
+
+A aplicação dispensa cadastro e cookies. A seleção no guia é local. O Swagger usa arquivos do próprio servidor. A hospedagem pode registrar IP e rota, inclusive a situação consultada diretamente na API. Evite dados pessoais nas URLs. Antes do lançamento, confira HTTPS, retenção e acesso aos registros do provedor.
+
+O GitHub Actions verifica testes, Bandit, pip-audit e npm audit em PRs, na main e semanalmente. O Dependabot propõe atualizações semanais.
