@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="pt-BR">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Passo a Passo • Guia de situações</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f7f5ec;color:#173e37;font:1.08rem/1.5 system-ui}
+main{max-width:970px;margin:auto;padding:clamp(16px,4vw,42px)}
+header{display:flex;align-items:center;gap:12px;font-weight:750}
+h1{font:normal clamp(2rem,6vw,3.3rem)/1.1 Georgia;margin:32px 0 12px;letter-spacing:-.03em}
+p{margin:0 0 18px}select{display:block;width:100%;padding:14px;background:white;color:inherit;border:1px solid #54786c;font:inherit;border-radius:12px;margin:6px 0 22px}
+select:focus-visible{outline:3px solid #aa4a19;outline-offset:3px}
+label,h3{font-size:.95rem;font-weight:700}article{background:white;border-radius:22px;padding:clamp(18px,4vw,36px)}
+h2{margin:0 0 20px;font-size:1.5rem}h3{margin:0 0 5px;color:#31684e}
+section{display:grid;grid-template-columns:1.2fr 1fr;gap:30px}
+ol{padding:0;margin:0;list-style:none;counter-reset:step}
+li{counter-increment:step;position:relative;padding:0 0 23px 46px}
+li:before{content:counter(step);position:absolute;left:0;top:-2px;background:#e2efe7;border-radius:50%;width:34px;line-height:34px;text-align:center;font-weight:bold}
+aside{padding:18px;background:#fff0cb;border-radius:14px}aside h3{color:#77430e}
+a:not([hidden]){display:inline-block;color:inherit;padding:14px 0}
+@media(max-width:660px){section{display:block}}
+</style>
+<main>
+<header><svg width="56" height="40" viewBox="0 0 56 40" aria-hidden="true"><g fill="#296854"><circle cx="46" cy="18" r="9"/><rect x="8" y="26" width="7" height="9" rx="3"/><rect x="31" y="26" width="7" height="9" rx="3"/><path d="M2 28Q3 5 23 5T43 28Z"/></g><circle cx="49" cy="16" r="1.5" fill="white"/><path d="M7 23Q9 10 23 10T38 23Z" fill="#f8bf55"/></svg>Passo a Passo</header>
+<h1>O que pode acontecer?</h1>
+<p>Escolha uma situação para conhecer as etapas. A ordem pode variar.</p>
+<label for="escolha">Situação</label><select id="escolha"></select>
+<article aria-live="polite" aria-atomic="true">
+<h2 id="titulo"></h2>
+<section><ol role="list"></ol><div>
+<h3>O que você pode perceber</h3><p id="estimulos"></p>
+<h3>O que pode mudar</h3><p id="mudanca"></p>
+</div></section>
+<aside><h3>Se quiser, diga ou mostre esta frase</h3><span id="apoio"></span></aside>
+</article>
+<a href="/docs" hidden>Documentação da API</a>
+<footer style="margin-top:1rem"><small>Desenvolvida por Rafael Ricardo Mayer.</small></footer>
+</main>
+<script>
+const [categorias,dados]=/*DADOS*/;
+const menu=document.querySelector('select');
+for(const [id,nome] of Object.entries(categorias)){
+ const grupo=document.createElement('optgroup');
+ grupo.label=nome;
+ for(const item of dados.filter(s=>s.categoria===id)) grupo.append(new Option(item.titulo,item.id));
+ menu.append(grupo);
+}
+function mostrar(){
+ const item=dados.find(s=>s.id===menu.value);
+ for(const key of ['titulo','estimulos','mudanca','apoio']) document.getElementById(key).textContent=item[key];
+ document.querySelector('ol').replaceChildren(...[...item.etapas,item.fim].map(texto=>{
+  const li=document.createElement('li');li.textContent=texto;return li;
+ }));
+}
+menu.addEventListener('change',mostrar);
+mostrar();
+if(location.protocol.startsWith('http'))document.querySelector('a').hidden=false;
+</script>
+</html>
